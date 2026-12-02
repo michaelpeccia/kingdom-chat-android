@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "579910657245",
+    "project_id": "kingdom-chat-b610e",
+    "storage_bucket": "kingdom-chat-b610e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:579910657245:android:1726d49e04bfd117d02734",
+        "android_client_info": {
+          "package_name": "com.kingdomlifeministry.chat"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBVd_rBcBM4NWNyFGG7466CtFvQuhtbfQ4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
