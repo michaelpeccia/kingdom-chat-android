@@ -114,6 +114,76 @@ edit("vector-app/src/main/res/values/colors.xml", [
 edit("vector-config/src/main/java/im/vector/app/config/Config.kt", [
     ("const val VOICE_MESSAGE_LIMIT_MS = 120_000L", "const val VOICE_MESSAGE_LIMIT_MS = 14_400_000L"),
 ])
+
+# 3c. Voice messages: playback speed button (1x / 1.5x / 2x) on every voice message.
+copy(BR / "code" / "VoicePlaybackSpeed.kt", "vector/src/main/java/im/vector/app/features/voice/VoicePlaybackSpeed.kt")
+helper = "vector/src/main/java/im/vector/app/features/home/room/detail/composer/AudioMessageHelper.kt"
+edit(helper, [
+    ("import android.media.MediaPlayer\n",
+     "import android.media.MediaPlayer\nimport android.os.Build\n"),
+    ("import im.vector.app.features.voice.VoiceFailure\n",
+     "import im.vector.app.features.voice.VoiceFailure\nimport im.vector.app.features.voice.VoicePlaybackSpeed\n"),
+    ("    private var playbackTicker: CountUpTimer? = null\n",
+     "    private var playbackTicker: CountUpTimer? = null\n"
+     "    private var appliedPlaybackSpeed = 1f\n\n"
+     "    private fun applyPlaybackSpeed(player: MediaPlayer) {\n"
+     "        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {\n"
+     "            try {\n"
+     "                player.playbackParams = player.playbackParams.setSpeed(VoicePlaybackSpeed.speed)\n"
+     "                appliedPlaybackSpeed = VoicePlaybackSpeed.speed\n"
+     "            } catch (failure: Throwable) {\n"
+     "                Timber.w(failure, \"Unable to set voice playback speed\")\n"
+     "            }\n"
+     "        }\n"
+     "    }\n"),
+    ("                    prepare()\n                    start()\n                    seekTo(currentPlaybackTime)\n",
+     "                    prepare()\n                    VoicePlaybackSpeed.load(context)\n                    applyPlaybackSpeed(this)\n                    start()\n                    seekTo(currentPlaybackTime)\n"),
+    ("        if (mediaPlayer?.isPlaying.orFalse()) {\n            val currentPosition",
+     "        if (mediaPlayer?.isPlaying.orFalse()) {\n            mediaPlayer?.let { if (appliedPlaybackSpeed != VoicePlaybackSpeed.speed) applyPlaybackSpeed(it) }\n            val currentPosition"),
+])
+edit("vector/src/main/res/layout/item_timeline_event_voice_stub.xml", [
+    ('            tools:text="0:23" />\n',
+     '            tools:text="0:23" />\n\n'
+     '        <TextView\n'
+     '            android:id="@+id/voicePlaybackSpeed"\n'
+     '            style="@style/Widget.Vector.TextView.Body.Medium"\n'
+     '            android:layout_width="wrap_content"\n'
+     '            android:layout_height="wrap_content"\n'
+     '            android:layout_marginStart="4dp"\n'
+     '            android:background="?attr/selectableItemBackground"\n'
+     '            android:contentDescription="Playback speed"\n'
+     '            android:gravity="center"\n'
+     '            android:minWidth="44dp"\n'
+     '            android:minHeight="36dp"\n'
+     '            android:paddingStart="6dp"\n'
+     '            android:paddingEnd="6dp"\n'
+     '            android:text="1x"\n'
+     '            android:textColor="?vctr_content_secondary"\n'
+     '            android:textStyle="bold"\n'
+     '            app:layout_constraintBottom_toBottomOf="@id/voicePlaybackControlButton"\n'
+     '            app:layout_constraintStart_toEndOf="@id/voicePlaybackTime"\n'
+     '            app:layout_constraintTop_toTopOf="@id/voicePlaybackControlButton" />\n'),
+    ('            app:layout_constraintStart_toEndOf="@id/voicePlaybackTime"\n            app:layout_constraintTop_toTopOf="parent" />',
+     '            app:layout_constraintStart_toEndOf="@id/voicePlaybackSpeed"\n            app:layout_constraintTop_toTopOf="parent" />'),
+])
+item = "vector/src/main/java/im/vector/app/features/home/room/detail/timeline/item/MessageVoiceItem.kt"
+edit(item, [
+    ("import im.vector.app.features.voice.AudioWaveformView\n",
+     "import im.vector.app.features.voice.AudioWaveformView\nimport im.vector.app.features.voice.VoicePlaybackSpeed\n"),
+    ("        renderSendState(holder.voiceLayout, null)\n",
+     "        renderSendState(holder.voiceLayout, null)\n"
+     "        VoicePlaybackSpeed.load(holder.view.context)\n"
+     "        holder.voicePlaybackSpeed.text = VoicePlaybackSpeed.label()\n"
+     "        holder.voicePlaybackSpeed.setOnClickListener {\n"
+     "            VoicePlaybackSpeed.cycle(it.context)\n"
+     "            holder.voicePlaybackSpeed.text = VoicePlaybackSpeed.label()\n"
+     "        }\n"),
+    ("        holder.voicePlaybackTime.text = formatPlaybackTime(state.playbackTime)\n        holder.voicePlaybackWaveform.updateColors(state.percentage, playedColor, idleColor)\n    }\n\n    private fun renderPausedState",
+     "        holder.voicePlaybackTime.text = formatPlaybackTime(state.playbackTime)\n        holder.voicePlaybackSpeed.text = VoicePlaybackSpeed.label()\n        holder.voicePlaybackWaveform.updateColors(state.percentage, playedColor, idleColor)\n    }\n\n    private fun renderPausedState"),
+    ("        val voicePlaybackTime by bind<TextView>(R.id.voicePlaybackTime)\n",
+     "        val voicePlaybackTime by bind<TextView>(R.id.voicePlaybackTime)\n        val voicePlaybackSpeed by bind<TextView>(R.id.voicePlaybackSpeed)\n"),
+])
+
 # 4. Logos and icons
 res = BR / "res"
 copy(res / "element_logo_green.xml", "library/ui-styles/src/main/res/drawable/element_logo_green.xml")
