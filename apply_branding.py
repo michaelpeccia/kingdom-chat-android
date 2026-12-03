@@ -109,6 +109,11 @@ edit("vector-app/src/main/res/values/colors.xml", [
     ('<color name="launcher_background">#0DBD8B</color>', f'<color name="launcher_background">{INDIGO}</color>'),
 ])
 
+# 3b. Voice messages: allow up to 4 hours (Element's default is 2 minutes).
+# At Element's 24 kbps that is about 43 MB, just under the server's 50 MB upload limit.
+edit("vector-config/src/main/java/im/vector/app/config/Config.kt", [
+    ("const val VOICE_MESSAGE_LIMIT_MS = 120_000L", "const val VOICE_MESSAGE_LIMIT_MS = 14_400_000L"),
+])
 # 4. Logos and icons
 res = BR / "res"
 copy(res / "element_logo_green.xml", "library/ui-styles/src/main/res/drawable/element_logo_green.xml")
