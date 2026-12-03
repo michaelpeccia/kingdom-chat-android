@@ -23,7 +23,7 @@ object VoicePlaybackSpeed {
         if (loaded) return
         loaded = true
         val saved = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getFloat(KEY, 1f)
-        speed = if (SPEEDS.contains(saved)) saved else 1f
+        speed = if (SPEEDS.any { it == saved }) saved else 1f
     }
 
     fun cycle(context: Context): Float {
