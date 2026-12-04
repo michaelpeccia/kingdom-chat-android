@@ -70,7 +70,7 @@ object KingdomLists {
                 Toast.makeText(appContext, "Couldn't make the list. Check your internet and try again.", Toast.LENGTH_LONG).show()
                 return@launch
             }
-            session.getRoom(roomId)?.sendService()?.sendTextMessage(
+            session.roomService().getRoom(roomId)?.sendService()?.sendTextMessage(
                     "📝 $listTitle\nTap to open the list and check things off:\n$BASE/l/$listId"
             )
         }
