@@ -202,6 +202,43 @@ edit("vector/src/main/java/im/vector/app/features/home/room/detail/composer/voic
      "voiceMessageViews.renderRecordingWaveform(state.amplitudeList.takeLast(400))"),
 ])
 
+# 3e. Checklist button in the + menu: makes a shared list on Kingdom Lists and posts its link in the chat.
+copy(BR / "code" / "KingdomLists.kt", "vector/src/main/java/im/vector/app/features/attachments/KingdomLists.kt")
+copy(BR / "res" / "ic_attachment_kingdom_list.xml", "vector/src/main/res/drawable/ic_attachment_kingdom_list.xml")
+edit("vector/src/main/res/layout/view_attachment_type_selector.xml", [
+    ('            android:orientation="horizontal">\n\n',
+     '            android:orientation="horizontal">\n\n'
+     '            <ImageButton\n'
+     '                android:id="@+id/attachmentKingdomListButton"\n'
+     '                android:layout_width="@dimen/layout_touch_size"\n'
+     '                android:layout_height="@dimen/layout_touch_size"\n'
+     '                android:layout_marginEnd="2dp"\n'
+     '                android:background="?android:attr/selectableItemBackground"\n'
+     '                android:contentDescription="Checklist"\n'
+     '                android:src="@drawable/ic_attachment_kingdom_list"\n'
+     '                app:tint="?colorPrimary" />\n\n'),
+])
+edit("vector/src/main/java/im/vector/app/features/attachments/AttachmentTypeSelectorView.kt", [
+    ("        fun onTypeSelected(type: AttachmentType)\n    }\n",
+     "        fun onTypeSelected(type: AttachmentType)\n        fun onKingdomListSelected() {}\n    }\n"),
+    ("        views.attachmentVoiceBroadcast.configure(AttachmentType.VOICE_BROADCAST)\n",
+     "        views.attachmentVoiceBroadcast.configure(AttachmentType.VOICE_BROADCAST)\n"
+     "        TooltipCompat.setTooltipText(views.attachmentKingdomListButton, \"Checklist\")\n"
+     "        views.attachmentKingdomListButton.setOnClickListener {\n"
+     "            dismiss()\n"
+     "            callback?.onKingdomListSelected()\n"
+     "        }\n"),
+])
+edit("vector/src/main/java/im/vector/app/features/home/room/detail/composer/MessageComposerFragment.kt", [
+    ("import im.vector.app.features.attachments.ContactAttachment\n",
+     "import im.vector.app.features.attachments.ContactAttachment\nimport im.vector.app.features.attachments.KingdomLists\n"),
+    ("    override fun onTypeSelected(type: AttachmentType) {\n",
+     "    override fun onKingdomListSelected() {\n"
+     "        KingdomLists.showCreateDialog(this, session, roomId)\n"
+     "    }\n\n"
+     "    override fun onTypeSelected(type: AttachmentType) {\n"),
+])
+
 # 4. Logos and icons
 res = BR / "res"
 copy(res / "element_logo_green.xml", "library/ui-styles/src/main/res/drawable/element_logo_green.xml")
