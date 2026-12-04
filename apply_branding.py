@@ -184,6 +184,24 @@ edit(item, [
      "        val voicePlaybackTime by bind<TextView>(R.id.voicePlaybackTime)\n        val voicePlaybackSpeed by bind<TextView>(R.id.voicePlaybackSpeed)\n"),
 ])
 
+# 3d. Fix an Element bug that crashed recordings after a few minutes: the live waveform
+# re-added the whole recording every 50 ms, so memory grew without limit. Draw only the
+# newest bars instead (Element hid this with its 2 minute cap).
+edit("vector/src/main/java/im/vector/app/features/home/room/detail/composer/voice/VoiceMessageViews.kt", [
+    ("            amplitudeList.forEach {\n"
+     "                (waveFormView as AudioWaveformView).add(AudioWaveformView.FFT(it.toFloat(), waveformColor))\n"
+     "            }\n",
+     "            val waveform = waveFormView as AudioWaveformView\n"
+     "            waveform.clear()\n"
+     "            amplitudeList.takeLast(400).forEach {\n"
+     "                waveform.add(AudioWaveformView.FFT(it.toFloat(), waveformColor))\n"
+     "            }\n"),
+])
+edit("vector/src/main/java/im/vector/app/features/home/room/detail/composer/voice/VoiceMessageRecorderView.kt", [
+    ("voiceMessageViews.renderRecordingWaveform(state.amplitudeList.toList())",
+     "voiceMessageViews.renderRecordingWaveform(state.amplitudeList.takeLast(400))"),
+])
+
 # 4. Logos and icons
 res = BR / "res"
 copy(res / "element_logo_green.xml", "library/ui-styles/src/main/res/drawable/element_logo_green.xml")
