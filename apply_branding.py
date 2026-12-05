@@ -239,6 +239,35 @@ edit("vector/src/main/java/im/vector/app/features/home/room/detail/composer/Mess
      "    override fun onTypeSelected(type: AttachmentType) {\n"),
 ])
 
+# 3f. Lists button at the top of every chat: every list shared in that chat, pinned ones first.
+copy(BR / "res" / "ic_kingdom_star_filled.xml", "vector/src/main/res/drawable/ic_kingdom_star_filled.xml")
+copy(BR / "res" / "ic_kingdom_star_outline.xml", "vector/src/main/res/drawable/ic_kingdom_star_outline.xml")
+edit("vector/src/main/res/menu/menu_timeline.xml", [
+    ('    tools:ignore="AlwaysShowAction">\n',
+     '    tools:ignore="AlwaysShowAction">\n\n'
+     '    <item\n'
+     '        android:id="@+id/kingdom_lists"\n'
+     '        android:icon="@drawable/ic_attachment_kingdom_list"\n'
+     '        android:title="Lists"\n'
+     '        app:iconTint="?colorPrimary"\n'
+     '        app:showAsAction="always" />\n'),
+])
+edit("vector/src/main/java/im/vector/app/features/home/room/detail/TimelineViewModel.kt", [
+    ("                    R.id.open_matrix_apps -> true\n",
+     "                    R.id.open_matrix_apps -> true\n"
+     "                    R.id.kingdom_lists -> true\n"),
+])
+edit("vector/src/main/java/im/vector/app/features/home/room/detail/TimelineFragment.kt", [
+    ("import im.vector.app.features.attachments.ShareIntentHandler\n",
+     "import im.vector.app.features.attachments.ShareIntentHandler\nimport im.vector.app.features.attachments.KingdomLists\n"),
+    ("            R.id.search -> {\n",
+     "            R.id.kingdom_lists -> {\n"
+     "                KingdomLists.showRoomLists(this, session, timelineArgs.roomId)\n"
+     "                true\n"
+     "            }\n"
+     "            R.id.search -> {\n"),
+])
+
 # 4. Logos and icons
 res = BR / "res"
 copy(res / "element_logo_green.xml", "library/ui-styles/src/main/res/drawable/element_logo_green.xml")
